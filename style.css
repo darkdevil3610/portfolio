@@ -1,4 +1,9 @@
 html {
+  --motion-fast: 160ms;
+  --motion-medium: 320ms;
+  --motion-enter: 680ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   height: 100%;
   overflow: hidden;
   background: black;
@@ -23,6 +28,109 @@ a {
   cursor: url("./icons/pointer-yellow.png"), pointer;
 }
 
+.pageLoader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #030303;
+  color: beige;
+  transition: opacity 560ms var(--ease-out), visibility 560ms;
+}
+.pageLoader[hidden] {
+  display: none;
+}
+html.is-ready .pageLoader {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.loaderInner {
+  width: min(280px, 80vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: "Josefin Sans", sans-serif;
+}
+.loaderMonogram {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 236, 25, 0.55);
+  border-radius: 50%;
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  letter-spacing: 2px;
+  color: #ffec19;
+  box-shadow: inset 0 0 24px rgba(255, 236, 25, 0.06), 0 12px 36px rgba(255, 65, 122, 0.1);
+  animation: loaderBreathe 1.8s ease-in-out infinite;
+}
+.loaderTitle {
+  margin: 20px 0;
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  letter-spacing: 0.5px;
+}
+.loaderTrack {
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: #24211a;
+}
+.loaderProgress {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff417a, #ffec19, #26ff9d, #b721ff);
+  transform-origin: left;
+  animation: loaderProgress 1.15s var(--ease-out) both;
+}
+.loaderCaption {
+  margin-top: 14px;
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  color: #c7c0ae;
+}
+html.is-ready .sceneLoading {
+  opacity: 0;
+  visibility: hidden;
+}
+.sceneLoading {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: opacity 400ms, visibility 400ms;
+}
+.sceneLoading span {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 236, 25, 0.25);
+  border-top-color: #ffec19;
+  border-radius: 50%;
+  animation: loaderSpin 1s linear infinite;
+}
+html.is-ready .loaderProgress {
+  animation: none;
+  transform: scaleX(1);
+  transition: transform 300ms var(--ease-out);
+}
+@keyframes loaderBreathe {
+  50% { transform: translateY(-5px); box-shadow: inset 0 0 24px rgba(255, 236, 25, 0.1), 0 18px 42px rgba(255, 65, 122, 0.16); }
+}
+@keyframes loaderProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.86); }
+}
+@keyframes loaderSpin {
+  to { transform: rotate(360deg); }
+}
 .webgl {
   position: fixed;
   top: 0;
@@ -53,6 +161,7 @@ nav {
 }
 
 .logo {
+  position: relative;
   display: flex;
   flex-wrap: nowrap;
   text-decoration: none;
@@ -68,7 +177,7 @@ nav {
 }
 .logo:active {
   color: gold;
-  font-size: 22px;
+  transform: scale(0.97);
   text-shadow: 0 0 30px beige;
 }
 
@@ -153,8 +262,10 @@ nav {
   gap: 30px;
 }
 .navEach {
+  position: relative;
   text-decoration: none;
   color: beige;
+  transition: color var(--motion-fast), transform var(--motion-fast) var(--ease-out), text-shadow var(--motion-fast);
 }
 .navEach::before {
   content: ".";
@@ -165,15 +276,15 @@ nav {
   opacity: 0;
 }
 .navEach:hover {
-  text-shadow: 0 0 30px white;
-  font-weight: bolder;
+  color: #ffec19;
+  transform: translateY(-2px);
+  text-shadow: 0 0 24px rgba(255, 236, 25, 0.45);
 }
 .navEach:hover::before {
   opacity: 1;
 }
 .navEach:active {
-  font-size: 14px;
-  text-shadow: 0 0 30px white;
+  transform: translateY(0) scale(0.97);
 }
 
 #navLink1::after {
@@ -272,7 +383,7 @@ nav {
   display: block;
   margin: 6px auto;
   background: beige;
-  transition: all 0.3s ease-in-out;
+  transition: transform 0.3s var(--ease-out), opacity 0.2s, translate 0.3s var(--ease-out), rotate 0.3s var(--ease-out), width 0.3s;
 }
 .hamburger:hover {
   cursor: url("./icons/pointer-yellow.png"), pointer;
@@ -300,6 +411,7 @@ nav {
   top: 0;
   right: 0;
   width: 100vw;
+  animation: menuEnter 300ms var(--ease-out) both;
   box-sizing: border-box;
   padding: 85px 15vw 100px;
   background-image: linear-gradient(
@@ -311,6 +423,10 @@ nav {
   flex-direction: column;
   align-items: flex-end;
   gap: 16px;
+}
+@keyframes menuEnter {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 main {
@@ -371,6 +487,26 @@ main > section.is-offscreen *,
 #content1, #content2, #content3, #content4, #content5, #content6 {
   opacity: 1;
   translate: 0 0;
+}
+.revealGroup {
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+}
+.revealGridItem {
+  display: flex;
+  min-width: 0;
+}
+.revealGridItem > .project,
+.revealGridItem > .achievementCard {
+  width: 100%;
+  height: 100%;
+}
+.has-js.is-loading nav,
+.has-js.is-loading footer {
+  opacity: 0;
+}
+nav,
+footer {
+  transition: opacity 420ms var(--ease-out);
 }
 
 .sec1Tit {
@@ -571,21 +707,46 @@ main > section.is-offscreen *,
   gap: 24px;
 }
 .project {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --card-lift: 0px;
+  position: relative;
   min-width: 0;
   border-radius: 10px;
   border: rgba(142, 0, 71, 0.726) solid 1px;
-  box-shadow: 0px 0 10px 0 rgba(92, 0, 128, 0.8);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35), 0 0 10px rgba(92, 0, 128, 0.5);
   background: #080808;
   font-family: "Josefin Sans", sans-serif;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transform: perspective(1000px) translateY(var(--card-lift)) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 280ms var(--ease-out), border-color 240ms, box-shadow 280ms;
+}
+.project::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle 180px at var(--pointer-x) var(--pointer-y), rgba(255, 236, 25, 0.09), transparent 75%);
+  transition: opacity 240ms;
 }
 .project:hover,
 .project:focus-within {
   border-color: goldenrod;
-  box-shadow: 0px 0 14px 0 rgba(156, 101, 0, 0.45);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.45), 0 0 14px rgba(156, 101, 0, 0.35);
+}
+.project:hover::after,
+.project:focus-within::after {
+  opacity: 1;
+}
+.project:hover {
+  --card-lift: -5px;
 }
 .projectTitle {
   min-height: 88px;
@@ -614,6 +775,12 @@ main > section.is-offscreen *,
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: contain;
+  transition: transform 600ms var(--ease-out), filter 400ms;
+}
+.project:hover .picture,
+.project:focus-within .picture {
+  transform: scale(1.035);
+  filter: brightness(1.07);
 }
 .projectGallery,
 .imageWrap {
@@ -675,6 +842,11 @@ main > section.is-offscreen *,
   width: auto;
   height: 28px;
   object-fit: contain;
+  transition: transform var(--motion-fast) var(--ease-spring), filter var(--motion-fast);
+}
+.projectIcon:hover {
+  transform: translateY(-3px) scale(1.08);
+  filter: drop-shadow(0 4px 6px rgba(255, 236, 25, 0.25));
 }
 .projectTag {
   padding: 5px 9px;
@@ -697,6 +869,7 @@ main > section.is-offscreen *,
 }
 .imgButton {
   width: 44px;
+  transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast), box-shadow var(--motion-fast);
   height: 44px;
   flex-shrink: 0;
   border: white solid 1px;
@@ -726,11 +899,12 @@ main > section.is-offscreen *,
   translate: -3px 0;
 }
 .imgButton:hover {
+  transform: translateY(-2px);
   border-color: gold;
-  box-shadow: 0px 0 10px 0 rgb(156, 101, 0);
+  box-shadow: 0 5px 14px rgba(156, 101, 0, 0.45);
 }
 .imgButton:active {
-  scale: 0.95;
+  transform: translateY(0) scale(0.94);
 }
 .imageCount {
   min-width: 48px;
@@ -758,21 +932,40 @@ main > section.is-offscreen *,
 .project a:focus-visible,
 .imgButton:focus-visible,
 .hamburger:focus-visible,
-.navEach:focus-visible {
+.navEach:focus-visible,
+.sound:focus-visible {
   outline: 2px solid gold;
   outline-offset: 4px;
 }
 .seemoreButton {
+  position: relative;
   padding: 10px 15px;
+  overflow: hidden;
   background: black;
-  border: rgba(116, 72, 21, 0.726) solid 2px;
-  box-shadow: 0px 0 10px 0 rgba(74, 0, 103, 0.741);
+  border: rgba(116, 72, 21, 0.726) solid 1px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
   border-radius: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
   text-decoration: none;
-  z-index: 900;
+  z-index: 3;
+  transition: transform 180ms var(--ease-spring), border-color 180ms, box-shadow 180ms;
+}
+.seemoreButton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 236, 25, 0.11) 45%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 500ms var(--ease-out);
+  pointer-events: none;
+}
+.seemoreButton:hover::before {
+  transform: translateX(110%);
+}
+.seemoreButton .seemore {
+  position: relative;
 }
 .seemore {
   font-size: 19px;
@@ -785,8 +978,13 @@ main > section.is-offscreen *,
   color: transparent;
 }
 .seemoreButton:hover {
-  border: yellow solid 0.8px;
-  box-shadow: 0px 0 10px 0 rgb(156, 101, 0);
+  transform: translateY(-3px);
+  border-color: #ffec19;
+  box-shadow: 0 9px 20px rgba(156, 101, 0, 0.3);
+}
+.seemoreButton:active {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 90ms;
 }
 .cvButton {
   width: fit-content;
@@ -815,6 +1013,13 @@ main > section.is-offscreen *,
   display: flex;
   justify-content: center;
   align-items: center;
+  transition: transform 300ms var(--ease-out), border-color 200ms, box-shadow 300ms;
+}
+.achievementCard:hover,
+.achievementCard:focus-within {
+  transform: translateY(-5px);
+  border-color: goldenrod;
+  box-shadow: 0 18px 32px rgba(0, 0, 0, 0.4), 0 0 16px rgba(92, 0, 128, 0.45);
 }
 
 .certificateImage {
@@ -878,8 +1083,10 @@ main > section.is-offscreen *,
   font-size: 20px;
 }
 .secPhone {
+  position: relative;
   width: 200px;
   height: 40px;
+  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast), filter var(--motion-fast);
   border-radius: 10px;
   box-shadow: 1px 0 10px 0 rgb(216, 0, 220);
   background: linear-gradient(
@@ -915,13 +1122,14 @@ main > section.is-offscreen *,
   z-index: 10;
 }
 .secPhone:hover {
-  box-shadow: 0px 0 15px 0 rgb(255, 145, 0);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(255, 145, 0, 0.28);
 }
 .secPhone:hover .phone {
   filter: invert(100%);
 }
 .secPhone:active {
-  scale: 0.9;
+  transform: translateY(0) scale(0.96);
 }
 .phoneNumber {
   z-index: 10;
@@ -930,6 +1138,7 @@ main > section.is-offscreen *,
 .secMail {
   width: 200px;
   height: 40px;
+  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast), filter var(--motion-fast);
   border: none;
   text-decoration: none;
   color: white;
@@ -950,11 +1159,11 @@ main > section.is-offscreen *,
   animation: moveGradient 8s alternate infinite;
 }
 .secMail:hover {
-  font-weight: bolder;
-  box-shadow: 0px 0 15px 0 rgb(255, 145, 0);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(255, 145, 0, 0.28);
 }
 .secMail:active {
-  scale: 0.9;
+  transform: translateY(0) scale(0.96);
 }
 .mail {
   width: 30px;
@@ -973,6 +1182,7 @@ main > section.is-offscreen *,
   width: 25px;
   height: 25px;
   border-radius: 5px;
+  transition: transform var(--motion-fast) var(--ease-spring), filter var(--motion-fast);
 }
 .social:nth-of-type(1) {
   background: url("./icons/icon-linkedin-50.png") no-repeat;
@@ -1057,6 +1267,16 @@ main > section.is-offscreen *,
   }
 }
 
+.sound:focus-visible,
+.social:focus-visible,
+.secPhone:focus-visible,
+.secMail:focus-visible,
+.logo:focus-visible,
+.backToTop:focus-visible,
+.moveUp:focus-visible {
+  outline: 2px solid gold;
+  outline-offset: 4px;
+}
 footer {
   position: fixed;
   bottom: 0;
@@ -1188,6 +1408,13 @@ footer {
     min-height: 72px;
   }
 }
+html.no-scene .webgl,
+html.no-scene .sceneLoading {
+  display: none !important;
+}
+html.no-webgl .webgl {
+  opacity: 0.95;
+}
 @media (prefers-reduced-motion: reduce) {
   html,
   main {
@@ -1202,6 +1429,22 @@ footer {
   }
   .next {
     opacity: 1;
+  }
+  .pageLoader {
+    display: none;
+  }
+  .sceneLoading {
+    display: none;
+  }
+  .project,
+  .project:hover,
+  .revealItem,
+  .revealGroup {
+    transform: none !important;
+  }
+  .project::after,
+  .seemoreButton::before {
+    display: none;
   }
 }
 @media only screen and (max-width: 480px) {

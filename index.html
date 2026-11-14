@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-zcode-design>
 
 <head>
   <title>Gourav Suresh | Portfolio</title>
@@ -30,14 +30,35 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/favicon/apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" type="text/css" href="./style.css?v=20261108-scroll2" />
+  <link rel="stylesheet" type="text/css" href="./style.css?v=20261115-scene2" />
   <link
     href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300&family=Playfair+Display&family=Roboto+Slab&display=swap"
     rel="stylesheet" />
 </head>
 
 <body>
-  <canvas class="webgl"></canvas>
+  <script>
+    document.documentElement.classList.add("has-js", "is-loading");
+    window.__portfolioReveal = setTimeout(function () {
+      document.documentElement.classList.remove("is-loading");
+      document.documentElement.classList.add("is-ready");
+      var loader = document.querySelector(".pageLoader");
+      if (loader) {
+        loader.setAttribute("aria-hidden", "true");
+        setTimeout(function () { loader.hidden = true; }, 600);
+      }
+    }, 3500);
+  </script>
+  <div class="pageLoader" role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div class="loaderInner">
+      <span class="loaderMonogram" aria-hidden="true">GS</span>
+      <span class="loaderTitle">Gourav Suresh</span>
+      <span class="loaderTrack" aria-hidden="true"><span class="loaderProgress"></span></span>
+      <span class="loaderCaption">Building the experience</span>
+    </div>
+  </div>
+  <canvas class="webgl" aria-hidden="true"></canvas>
+  <div class="sceneLoading" role="status" aria-label="Preparing 3D background"><span></span></div>
   <nav>
     <a class="logo" href="#section1">
       <span class="logoName">g</span>
@@ -302,12 +323,13 @@
     <div class="copyright">Copyright &copy; 2026 All Rights Reserved by   &nbsp; <a href="https://github.com/darkdevil3610" style="color: #FF0000;"> darkdevil3610<br></a></div>
 
     <div class="endPage">
-      <button class="sound"></button>
+      <button class="sound" type="button" aria-label="Play background music" aria-pressed="false" title="Play background music"></button>
       <a href="#section1" class="backToTop"></a>
     </div>
     <a href="#section1" class="moveUp"></a>
   </footer>
-  <script type="module" src="./index.js?v=20261108-scroll2"></script>
+  <noscript><style>.pageLoader, .sceneLoading { display: none !important; }</style></noscript>
+  <script type="module" src="./index.js?v=20261115-scene2"></script>
 </body>
 
 </html>
