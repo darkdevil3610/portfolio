@@ -1211,6 +1211,65 @@ footer {
   scale: 0.9;
 }
 
+.chaiLink {
+  display: grid;
+  grid-template-columns: clamp(5.5rem, 28vw, 8rem) minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: clamp(8px, 3vw, 18px);
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-top: 24px;
+  padding: 4px 16px 4px 0;
+  border: 1px solid #9b6146;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #351b16, #1a1010 72%);
+  color: #fff1de;
+  box-shadow: 0 8px 24px #0008;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+.chaiArt {
+  display: block;
+  width: 100%;
+}
+.chaiCopy {
+  display: grid;
+  gap: 4px;
+  padding-block: 8px;
+}
+.chaiTitle {
+  font-size: clamp(1rem, 4.2vw, 1.1875rem);
+  line-height: 1.2;
+}
+.chaiNote {
+  font: 1rem/1.2 "Josefin Sans", sans-serif;
+  color: #e5bca4;
+}
+.chaiArrow {
+  width: 100%;
+  color: #ffbb85;
+}
+.chaiLink:hover,
+.chaiLink:focus-visible {
+  border-color: #ffbb85;
+  box-shadow: 0 8px 24px #0008, 0 0 18px #d8874929;
+}
+.is-ready #section6:not(.is-offscreen) .chaiSteam path {
+  animation: chaiSteamRise 2s ease-in-out 2;
+}
+.is-ready #section6:not(.is-offscreen) .chaiSteam path:nth-child(2) {
+  animation-delay: 140ms;
+}
+.is-ready #section6:not(.is-offscreen) .chaiSteam path:nth-child(3) {
+  animation-delay: 280ms;
+}
+@keyframes chaiSteamRise {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  45% { opacity: 0; transform: translate(6px, -18px); }
+  46% { opacity: 0; transform: translate(-4px, 10px); }
+}
+
 .nextButton1 {
   display: flex;
   flex-direction: column;
@@ -1271,6 +1330,7 @@ footer {
 .social:focus-visible,
 .secPhone:focus-visible,
 .secMail:focus-visible,
+.chaiLink:focus-visible,
 .logo:focus-visible,
 .backToTop:focus-visible,
 .moveUp:focus-visible {
