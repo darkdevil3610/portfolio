@@ -9,6 +9,9 @@ html {
   background: black;
   scroll-behavior: smooth;
 }
+html:not(.has-rendered-scene) {
+  background: radial-gradient(ellipse at 24% 38%, #101423, #000 72%);
+}
 
 body {
   width: 100%;

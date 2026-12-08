@@ -30,7 +30,7 @@ scene.fog = new THREE.Fog(black, 4, 6);
 //LIGHT SCENE1
 let lightTopColor = new THREE.Color(yellow);
 let lightBackColor = new THREE.Color(red);
-let rectLightColor = new THREE.Color(purple);
+let fillLightColor = new THREE.Color(purple);
 
 const lightTop = new THREE.PointLight(lightTopColor, 10);
 lightTop.position.set(5, 5, 2);
@@ -41,11 +41,10 @@ lightTop.penumbra = 0.5;
 const lightBack = new THREE.SpotLight(lightBackColor, 2);
 lightBack.position.set(0, -3, -1);
 
-const rectLight = new THREE.RectAreaLight(rectLightColor, 20, 2, 2);
-rectLight.position.set(1, 1, 1);
-rectLight.lookAt(0, 0, 0);
+const fillLight = new THREE.PointLight(fillLightColor, 1.5);
+fillLight.position.set(1, 1, 1);
 
-scene.add(lightTop, lightBack, rectLight);
+scene.add(lightTop, lightBack, fillLight);
 
 //LIGHT SCENE2
 const targetScene2 = new THREE.Object3D();
@@ -87,7 +86,7 @@ function createCanvas3DRenderer(targetCanvas) {
   const flagImage = new Image();
   flagImage.src = "./images/Flag_of_India.png";
   let pixelRatio = 1;
-  let lastRenderTime = 0;
+  let lastRenderTime = -Infinity;
   let contactBlend = 0;
   let width = sizes.width;
   let height = sizes.height;
@@ -120,11 +119,11 @@ function createCanvas3DRenderer(targetCanvas) {
     return projectedVertices;
   }
 
-  function render(world, viewCamera) {
-    //30fps keeps the software renderer responsive without sacrificing drag feel.
+  function render(world, viewCamera, force = false) {
+    //Cap continuous software rendering at 30fps, but never skip a still frame.
     const now = performance.now();
-    if (now - lastRenderTime < 1000 / 30 - 1) {
-      return;
+    if (!force && now - lastRenderTime < 1000 / 30 - 1) {
+      return false;
     }
     lastRenderTime = now;
     context.clearRect(0, 0, width, height);
@@ -292,6 +291,7 @@ function createCanvas3DRenderer(targetCanvas) {
       context.stroke();
     });
     context.globalAlpha = 1;
+    return true;
   }
 
   return {
@@ -308,6 +308,7 @@ function createCanvas3DRenderer(targetCanvas) {
       targetCanvas.width = Math.round(width * pixelRatio);
       targetCanvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      lastRenderTime = -Infinity;
     },
     setClearAlpha() {},
     set outputEncoding(value) {},
@@ -315,6 +316,7 @@ function createCanvas3DRenderer(targetCanvas) {
 }
 let canvas = document.querySelector(".webgl");
 let renderer = null;
+let hasRenderedScene = false;
 const rendererPixelRatio = Math.min(window.devicePixelRatio, 1.5);
 
 function configureRenderer() {
@@ -329,31 +331,43 @@ function configureRenderer() {
   renderer.shadowMap.needsUpdate = true;
   renderer.outputEncoding = THREE.sRGBEncoding;
 }
+function updateFallbackState() {
+  hasRenderedScene = false;
+  const classes = document.documentElement.classList;
+  classes.remove("has-rendered-scene");
+  classes.toggle("no-webgl", Boolean(renderer));
+  classes.toggle("no-scene", !renderer);
+}
 //A WebGL canvas cannot switch to 2D, so give the fallback a fresh surface.
 function useCanvasRenderer() {
+  try {
+    renderer?.dispose?.();
+  } catch (error) {
+    //The graphics driver may already be unavailable.
+  }
   const replacement = canvas.cloneNode(false);
   canvas.replaceWith(replacement);
   canvas = replacement;
-  renderer = createCanvas3DRenderer(canvas);
-  document.documentElement.classList.toggle("no-webgl", Boolean(renderer));
-  document.documentElement.classList.toggle("no-scene", !renderer);
-  configureRenderer();
+  try {
+    renderer = createCanvas3DRenderer(canvas);
+    configureRenderer();
+  } catch (error) {
+    renderer = null;
+  }
+  updateFallbackState();
 }
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   configureRenderer();
+  canvas.addEventListener("webglcontextlost", (event) => {
+    if (event.currentTarget === canvas) {
+      useCanvasRenderer();
+      resumeAnimation();
+    }
+  }, { once: true });
 } catch (error) {
   useCanvasRenderer();
 }
-canvas.addEventListener("webglcontextlost", (event) => {
-  event.preventDefault();
-  if (document.documentElement.classList.contains("no-webgl")) {
-    return;
-  }
-  useCanvasRenderer();
-  resumeAnimation();
-});
-canvas.addEventListener("webglcontextrestored", resumeAnimation);
 
 //SCENE1 OBJECTS
 //Space size
@@ -793,17 +807,17 @@ setTimeout(finishPageLoad, 8000);
 
 //SCROLL CHAPTERS
 const sectionConfigs = [
-  { stars: black, top: yellow, back: red, rect: purple, cam: [-0.3, 0, 5] },
-  { stars: black, top: green, back: yellow, rect: purple, cam: [-0.55, 0, 5] },
-  { stars: black, top: cyan, back: purple, rect: blue, cam: [-0.1, 0, 5] },
-  { stars: black, top: red, back: purple, rect: blue, cam: [-0.1, 0, 5] },
-  { stars: 0x101010, top: yellow, back: cyan, rect: purple, cam: [-0.2, 0, 5] },
-  { stars: 0x545454, top: black, back: black, rect: black, cam: [0, -4.5, 10] },
+  { stars: black, top: yellow, back: red, fill: purple, cam: [-0.3, 0, 5] },
+  { stars: black, top: green, back: yellow, fill: purple, cam: [-0.55, 0, 5] },
+  { stars: black, top: cyan, back: purple, fill: blue, cam: [-0.1, 0, 5] },
+  { stars: black, top: red, back: purple, fill: blue, cam: [-0.1, 0, 5] },
+  { stars: 0x101010, top: yellow, back: cyan, fill: purple, cam: [-0.2, 0, 5] },
+  { stars: 0x545454, top: black, back: black, fill: black, cam: [0, -4.5, 10] },
 ].map((config) => ({
   stars: new THREE.Color(config.stars),
   top: new THREE.Color(config.top),
   back: new THREE.Color(config.back),
-  rect: new THREE.Color(config.rect),
+  fill: new THREE.Color(config.fill),
   cam: new THREE.Vector3(...config.cam),
 }));
 const starColor = new THREE.Color(black);
@@ -879,7 +893,7 @@ function updateActiveSection() {
   updateParallax();
   lightTopColor.lerpColors(current.top, next.top, progress);
   lightBackColor.lerpColors(current.back, next.back, progress);
-  rectLightColor.lerpColors(current.rect, next.rect, progress);
+  fillLightColor.lerpColors(current.fill, next.fill, progress);
   starColor.lerpColors(current.stars, next.stars, progress);
 
   const sectionNumber = activeSectionIndex + 1;
@@ -1133,6 +1147,37 @@ function changeFooter(setting) {
   }
 }
 //ANIMATION
+function renderScene() {
+  if (!renderer) {
+    return;
+  }
+  try {
+    if (renderer.isWebGLRenderer) {
+      renderer.render(scene, camera);
+      //Three.js r148 reports shader link failures without throwing.
+      if (renderer.info.programs.some((program) => program.diagnostics?.runnable === false)) {
+        throw new Error("WebGL shader program failed to link.");
+      }
+    } else if (!renderer.render(scene, camera, reducedMotion.matches)) {
+      return;
+    }
+  } catch (error) {
+    if (renderer.isWebGLRenderer) {
+      console.warn("WebGL background stopped drawing. Switching to Canvas 2D.", error);
+      useCanvasRenderer();
+      renderScene();
+    } else {
+      console.warn("Canvas 2D background stopped drawing.", error);
+      renderer = null;
+      updateFallbackState();
+    }
+    return;
+  }
+  if (!hasRenderedScene) {
+    hasRenderedScene = true;
+    document.documentElement.classList.add("has-rendered-scene");
+  }
+}
 let animationFrame = null;
 let previousFrameTime = performance.now();
 let geometryFrame = 0;
@@ -1220,11 +1265,11 @@ const animate = (now = performance.now()) => {
   camera.position.lerp(cameraTarget, blend);
   lightTop.color.lerp(lightTopColor, blend);
   lightBack.color.lerp(lightBackColor, blend);
-  rectLight.color.lerp(rectLightColor, blend);
+  fillLight.color.lerp(fillLightColor, blend);
   starGroup.children.forEach((star) => star.material.color.lerp(starColor, blend));
 
-  renderer.render(scene, camera);
-  if (!reducedMotion.matches && !document.hidden) {
+  renderScene();
+  if (renderer && !reducedMotion.matches && !document.hidden) {
     animationFrame = requestAnimationFrame(animate);
   }
 };
