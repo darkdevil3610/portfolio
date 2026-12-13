@@ -6,7 +6,9 @@ const sizes = {
   width: window.innerWidth,
   height: window.innerHeight,
 };
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+//Animation runs for everyone, including systems that report
+//prefers-reduced-motion (e.g. Windows "Animation effects" off).
+//The 3D world IS the site, so a frozen frame must not be served.
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 const white = 0xffffff;
 const black = 0x000000;
@@ -635,9 +637,6 @@ window.addEventListener("resize", onWindowResize, { passive: true });
 //MOUSE EVENT
 const mouse = new THREE.Vector2();
 function onMouseMove(event) {
-  if (reducedMotion.matches) {
-    return;
-  }
   mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
   mouse.y = (event.clientY / window.innerHeight) * 2 + 1;
   //Update airplane
@@ -649,9 +648,6 @@ window.addEventListener("mousemove", onMouseMove, false);
 
 //TOUCH EVENT FOR MOBILE
 function onTouchMove(event) {
-  if (reducedMotion.matches) {
-    return;
-  }
   mouse.x = (event.changedTouches[0].clientX / window.innerWidth) * 2 - 1;
   mouse.y = (event.changedTouches[0].clientY / window.innerHeight) * 2 + 1;
   //Update airplane
@@ -699,7 +695,7 @@ function prepareRevealItem(item) {
 }
 
 function revealSection(section) {
-  if (section.dataset.revealed === "true" || reducedMotion.matches || !interfaceReady) {
+  if (section.dataset.revealed === "true" || !interfaceReady) {
     return;
   }
   section.dataset.revealed = "true";
@@ -717,7 +713,7 @@ function revealSection(section) {
 }
 
 function revealElement(group, delay = 0) {
-  if (revealedElements.has(group) || reducedMotion.matches) {
+  if (revealedElements.has(group)) {
     return;
   }
   revealedElements.add(group);
@@ -738,10 +734,6 @@ function revealElement(group, delay = 0) {
 }
 
 function updateParallax() {
-  if (reducedMotion.matches) {
-    parallaxItems.forEach(({ item }) => item.style.setProperty("--parallax-y", "0px"));
-    return;
-  }
   const viewportHeight = main.clientHeight;
   const scrollTop = main.scrollTop;
   parallaxItems.forEach(({ item, section, depth }) => {
@@ -784,11 +776,7 @@ function finishPageLoad() {
   document.documentElement.classList.add("is-ready");
   if (pageLoader) {
     pageLoader.setAttribute("aria-hidden", "true");
-    if (reducedMotion.matches) {
-      pageLoader.hidden = true;
-    } else {
-      setTimeout(() => { pageLoader.hidden = true; }, 600);
-    }
+    setTimeout(() => { pageLoader.hidden = true; }, 600);
   }
   const initialSection = sections[Math.max(0, Math.min(activeSectionIndex, sections.length - 1))];
   revealSection(initialSection);
@@ -800,7 +788,7 @@ try {
   initialVisit = true;
 }
 window.addEventListener("load", () => {
-  const minimumDuration = initialVisit && !reducedMotion.matches ? 650 : 0;
+  const minimumDuration = initialVisit ? 650 : 0;
   setTimeout(finishPageLoad, Math.max(0, minimumDuration - (performance.now() - loadingStartedAt)));
 }, { once: true });
 setTimeout(finishPageLoad, 8000);
@@ -887,8 +875,8 @@ function updateActiveSection() {
     (viewportHeight * 0.8 - nextTop) / (viewportHeight * 0.65), 0, 1
   );
   progress = progress * progress * (3 - 2 * progress);
-  const current = sectionConfigs[reducedMotion.matches ? activeSectionIndex : sceneIndex];
-  const next = reducedMotion.matches ? current : sectionConfigs[nextIndex];
+  const current = sectionConfigs[sceneIndex];
+  const next = sectionConfigs[nextIndex];
   updateCamPos.lerpVectors(current.cam, next.cam, progress);
   updateParallax();
   lightTopColor.lerpColors(current.top, next.top, progress);
@@ -902,9 +890,6 @@ function updateActiveSection() {
     highLightHamburger(sectionNumber);
     changeFooter(sectionNumber);
     staticSectionNumber = sectionNumber;
-  }
-  if (reducedMotion.matches && !document.hidden) {
-    animate(performance.now());
   }
 }
 function scheduleActiveSectionUpdate() {
@@ -939,7 +924,7 @@ document.querySelectorAll(".project").forEach((card) => {
   let pointerY = 0;
   function renderTilt() {
     tiltFrame = null;
-    if (!finePointer.matches || reducedMotion.matches) {
+    if (!finePointer.matches) {
       return;
     }
     const rect = card.getBoundingClientRect();
@@ -1158,7 +1143,7 @@ function renderScene() {
       if (renderer.info.programs.some((program) => program.diagnostics?.runnable === false)) {
         throw new Error("WebGL shader program failed to link.");
       }
-    } else if (!renderer.render(scene, camera, reducedMotion.matches)) {
+    } else if (!renderer.render(scene, camera)) {
       return;
     }
   } catch (error) {
@@ -1188,13 +1173,12 @@ const animate = (now = performance.now()) => {
   }
   const deltaTime = Math.min(Math.max((now - previousFrameTime) / 1000, 0), 1 / 30);
   previousFrameTime = now;
-  const blend = reducedMotion.matches ? 1 : 1 - Math.exp(-10 * deltaTime);
+  const blend = 1 - Math.exp(-10 * deltaTime);
   geometryFrame += 1;
   const updateGeometry = (
     !document.documentElement.classList.contains("is-scrolling") ||
     geometryFrame % 3 === 0
   );
-  if (!reducedMotion.matches) {
   //Scene1
   //Particles spin around
   particlesGroup.rotation.y += 0.004;
@@ -1258,8 +1242,6 @@ const animate = (now = performance.now()) => {
   //Move airplane follow mouse
   airPlaneGroup.position.lerp(airPlaneNewPos, 0.1);
 
-  }
-
   //Update screen
   cameraTarget.copy(updateCamPos);
   camera.position.lerp(cameraTarget, blend);
@@ -1269,7 +1251,7 @@ const animate = (now = performance.now()) => {
   starGroup.children.forEach((star) => star.material.color.lerp(starColor, blend));
 
   renderScene();
-  if (renderer && !reducedMotion.matches && !document.hidden) {
+  if (renderer && !document.hidden) {
     animationFrame = requestAnimationFrame(animate);
   }
 };
@@ -1279,41 +1261,6 @@ function resumeAnimation() {
     animate(previousFrameTime);
   }
 }
-reducedMotion.addEventListener("change", () => {
-  if (reducedMotion.matches) {
-    revealAnimations.forEach((animation) => animation.cancel());
-    revealAnimations.clear();
-    if (revealObserver) {
-      revealObserver.disconnect();
-    }
-    sections.forEach((section) => { section.dataset.revealed = "true"; });
-    document.querySelectorAll(".project").forEach((card) => {
-      card.style.setProperty("--tilt-x", "0deg");
-      card.style.setProperty("--tilt-y", "0deg");
-    });
-    if (pageLoader) {
-      pageLoader.hidden = true;
-    }
-  } else if (revealObserver) {
-    sections.forEach((section) => {
-      if (section.dataset.revealed === "true") {
-        return;
-      }
-      revealObserver.observe(section);
-      section.querySelectorAll("[data-reveal-target]").forEach((group) => {
-        revealObserver.observe(group);
-      });
-    });
-  }
-  if (animationFrame !== null) {
-    cancelAnimationFrame(animationFrame);
-    animationFrame = null;
-  }
-  updateActiveSection();
-  if (!reducedMotion.matches) {
-    resumeAnimation();
-  }
-});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     if (animationFrame !== null) {

@@ -1478,38 +1478,6 @@ html.no-scene .sceneLoading {
 html.no-webgl .webgl {
   opacity: 0.95;
 }
-@media (prefers-reduced-motion: reduce) {
-  html,
-  main {
-    scroll-behavior: auto;
-    scroll-snap-type: none;
-  }
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .next {
-    opacity: 1;
-  }
-  .pageLoader {
-    display: none;
-  }
-  .sceneLoading {
-    display: none;
-  }
-  .project,
-  .project:hover,
-  .revealItem,
-  .revealGroup {
-    transform: none !important;
-  }
-  .project::after,
-  .seemoreButton::before {
-    display: none;
-  }
-}
 @media only screen and (max-width: 480px) {
   nav {
     padding: 30px 10vw 50px 10vw;
